@@ -3,7 +3,7 @@ site_name: Pyventus
 site_url: https://mdapena.github.io/pyventus/
 site_author: Manuel Da Pena
 site_description: >-
-  A Python library for event-driven and reactive programming.
+  A unified yet modular Python library for discrete and state-change events.
 
 # Repository
 repo_name: mdapena/pyventus

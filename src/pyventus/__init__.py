@@ -1,4 +1,4 @@
-"""A Python library for event-driven and reactive programming."""
+"""A unified yet modular Python library for discrete and state-change events."""
 
 __version__ = "0.8.0"
 

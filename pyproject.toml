@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pyventus"
 dynamic = ["version"]
-description = "A Python library for event-driven and reactive programming."
+description = "A unified yet modular Python library for discrete and state-change events."
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"

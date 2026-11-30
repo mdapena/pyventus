@@ -1,4 +1,5 @@
-from collections.abc import Generator, Iterator
+from asyncio import sleep
+from collections.abc import AsyncGenerator, Generator, Iterator
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -319,6 +320,59 @@ class TestObservableTask:
         # Act/Assert
         with pytest.raises(PyventusException):
             observable_task(executor=ProcessPoolExecutor())  # type: ignore[arg-type]
+
+    # =================================
+    # Test Cases for notification order
+    # =================================
+
+    @contextmanager
+    def _test_notification_order(self, auto_complete: bool) -> Generator[ObservableTask[str], None, None]:
+        # Arrange
+        async def stream_text(text: str) -> AsyncGenerator[str]:
+            for i, char in enumerate(text):
+                await sleep(0.0001 * (len(text) - i))
+                yield char
+
+        text: str = "ABC"
+        stack: list[str] = []
+
+        obst: ObservableTask[str] = ObservableTask[str](callback=stream_text, args=(text,), auto_complete=auto_complete)
+        obst.subscribe(next_callback=lambda char: stack.append(char))
+
+        # Act
+        obst()
+        obst()
+        obst()
+        yield obst
+
+        # Assert
+        assert (text * (1 if auto_complete else 3)) == "".join(stack)
+
+    # =================================
+
+    @pytest.mark.parametrize(
+        ["auto_complete"],
+        [
+            pytest.param(True),
+            pytest.param(False),
+        ],
+    )
+    def test_notification_order_in_sync_context(self, auto_complete: bool) -> None:
+        with self._test_notification_order(auto_complete=auto_complete):
+            pass
+
+    # =================================
+
+    @pytest.mark.parametrize(
+        ["auto_complete"],
+        [
+            pytest.param(True),
+            pytest.param(False),
+        ],
+    )
+    async def test_notification_order_in_async_context(self, auto_complete: bool) -> None:
+        with self._test_notification_order(auto_complete=auto_complete) as obst:
+            await obst.wait_for_tasks()
 
     # =================================
     # Test Cases for to_thread()

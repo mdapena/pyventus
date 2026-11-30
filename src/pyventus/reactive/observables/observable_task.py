@@ -86,7 +86,8 @@ class ObservableTask(Generic[_OutT], Observable[_OutT]):
         self.__auto_complete: bool = auto_complete
 
         # Set up an AsyncIO processing service for handling the callback execution.
-        self.__processing_service: AsyncIOProcessingService = AsyncIOProcessingService()
+        # The enforce_submission_order option is enabled to ensure that executions are processed sequentially.
+        self.__processing_service: AsyncIOProcessingService = AsyncIOProcessingService(enforce_submission_order=True)
 
     @override
     def __repr__(self) -> str:

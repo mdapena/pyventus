@@ -42,6 +42,34 @@ class CeleryProcessingService(ProcessingService):
         args: tuple[Any, ...]
         kwargs: dict[str, Any]
 
+    @staticmethod
+    def _shared_task(serialized_payload: bytes) -> None:
+        """
+        Celery task that processes the callbacks' execution with the given arguments.
+
+        :param serialized_payload: The serialized data representing the callback and its arguments.
+        :return: None.
+        :raises PyventusException: If the serialized payload is invalid or cannot be deserialized.
+        """
+        # Validate that the serialized payload is provided.
+        if not serialized_payload:  # pragma: no cover
+            raise PyventusException("The 'serialized_payload' argument is required but was not received.")
+
+        # Deserialize the payload to retrieve the original callback and its arguments.
+        payload = cast(CeleryProcessingService.CeleryPayload, loads(serialized_payload))
+
+        # Validate the deserialized payload to ensure it is of the expected type.
+        if payload is None or not isinstance(payload, CeleryProcessingService.CeleryPayload):  # pragma: no cover
+            raise PyventusException("Failed to deserialize the given payload.")
+
+        # Check if the callback is asynchronous and execute accordingly.
+        if is_callable_async(payload.callback):
+            # Run the async callback in a new asyncio event loop.
+            run(payload.callback(*payload.args, **payload.kwargs))
+        else:
+            # Run the sync callback directly with the provided arguments.
+            payload.callback(*payload.args, **payload.kwargs)
+
     @classmethod
     def register(cls) -> None:
         """
@@ -61,36 +89,8 @@ class CeleryProcessingService(ProcessingService):
 
         :return: None.
         """
-
-        def task(serialized_payload: bytes) -> None:
-            """
-            Celery task that processes the callbacks' execution with the given arguments.
-
-            :param serialized_payload: The serialized data representing the callback and its arguments.
-            :return: None.
-            :raises PyventusException: If the serialized payload is invalid or cannot be deserialized.
-            """
-            # Validate that the serialized payload is provided.
-            if not serialized_payload:  # pragma: no cover
-                raise PyventusException("The 'serialized_payload' argument is required but was not received.")
-
-            # Deserialize the payload to retrieve the original callback and its arguments.
-            payload = cast(CeleryProcessingService.CeleryPayload, loads(serialized_payload))
-
-            # Validate the deserialized payload to ensure it is of the expected type.
-            if payload is None or not isinstance(payload, CeleryProcessingService.CeleryPayload):  # pragma: no cover
-                raise PyventusException("Failed to deserialize the given payload.")
-
-            # Check if the callback is asynchronous and execute accordingly.
-            if is_callable_async(payload.callback):
-                # Run the async callback in a new asyncio event loop.
-                run(payload.callback(*payload.args, **payload.kwargs))
-            else:
-                # Run the sync callback directly with the provided arguments.
-                payload.callback(*payload.args, **payload.kwargs)
-
         # Register the service's task as a shared task in Celery.
-        shared_task(name=cls.CELERY_TASK_NAME)(task)
+        shared_task(name=cls.CELERY_TASK_NAME)(cls._shared_task)
 
     # Attributes for the CeleryProcessingService
     __slots__ = ("__celery", "__queue")

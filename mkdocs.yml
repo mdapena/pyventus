@@ -172,6 +172,7 @@ markdown_extensions:
 extra_css:
   - stylesheets/announcement.css
   - stylesheets/consent.css
+  - stylesheets/content-paragraph.css
   - stylesheets/header.css
   - stylesheets/search-bar.css
   - stylesheets/tabs.css

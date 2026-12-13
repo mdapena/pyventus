@@ -1,3 +1,7 @@
 .md-content__inner.md-typeset p {
     text-align: justify;
 }
+
+.md-tooltip__inner.md-typeset {
+    text-align: justify;
+}

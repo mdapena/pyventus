@@ -178,9 +178,9 @@
             yield f"Click {current_click}: finished"
 
         obst: ObservableTask[str] = process_click()
-        obst.subscribe(next_callback=print)  # (1)!
+        obst.subscribe(next_callback=print)
 
-        obst()
+        obst()  # (1)!
         obst()
         obst()
 

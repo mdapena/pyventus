@@ -238,7 +238,7 @@ obsv = ObservableValue[int](seed=0)  # (1)!
 
 &emsp;&emsp;To illustrate how `ObservableValue` works in practice, the following self-contained examples demonstrate the different ways it can be defined, subscribed to, and updated across various scenarios:
 
-```Python title="Reactive Console Input" linenums="1" hl_lines="9 14-26 30 33 35"
+```Python title="Reactive Console Input" linenums="1" hl_lines="9 14-26 33 35"
 from pyventus.reactive import ObservableValue
 
 
